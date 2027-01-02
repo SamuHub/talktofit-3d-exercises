@@ -61,7 +61,7 @@ def reverse_hack(g):
     n = unit(V(0, .20, -1)); q = g.skin(('chest',)); from flow import skin_part
     p = skin_part(g.b, ('chest',), 3); f = lambda i: np.sort(p.pose(g.M[i]) @ n)[4]; t = V(0, .98, .20); c = lambda i: (lambda w: w * V(0, 1, 1) + n * (f(i) - w @ n))(g.W[i]['waist'] + t * .22)
     g.move(1, .36, .07, PAD, lambda i: c(i) - n * .036 - t * .20, lambda i: c(i) - n * .036 + t * .22)
-    for s, k in SIDES_: on = g.lay(lambda i, k=k: g.at('shoulder' + k, i) * V(.84, 1, 1) + V(0, .05, .01), Y, ('chest', 'head', 'upper' + k), .10, .05, axis=Z); g.move(1, .10, .085, PAD, lambda i, q=on: q(i) - Z * .09, lambda i, q=on: q(i) + Z * .11)
+    for s, k in SIDES_: on = g.lay(lambda i, k=k: g.at('shoulder' + k, i) * V(.84, 1, 1) + V(0, .03, .0), Y, ('chest', 'upper' + k), .08, .05, axis=Z); g.move(1, .10, .085, PAD, lambda i, q=on: q(i) - Z * .09, lambda i, q=on: q(i) + Z * .11); g.handle(k); g.move(1, .03, .03, STEEL, lambda i, k=k: g.grip(k, i) - g.across(k, i) * .06, lambda i, q=on: q(i) + Z * .10)
     lo, hi = c(int(np.argmin([c(i)[1] for i in range(g.n)]))) - n * .11 - t * .5, c(0) - n * .11 + t * .45
     for s in (-1, 1): g.beam(lo + V(s * .36, 0, 0), hi + V(s * .36, 0, 0), .05); g.beam([s * .36, 0, hi[2] + .5], hi + V(s * .36, 0, 0), .05); g.move(0, .40, .40, RUBBER, lambda i, s=s: c(i) - n * .10 + V(s * .42, 0, 0), lambda i, s=s: c(i) - n * .10 + V(s * .47, 0, 0)); g.move(1, .04, .04, STEEL, lambda i: c(i) - n * .10 - X * .42, lambda i: c(i) - n * .10 + X * .42)
     foot_plate(g); g.box([0, .02, .3], [.6, .04, 1.2])

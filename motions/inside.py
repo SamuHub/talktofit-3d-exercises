@@ -1,13 +1,14 @@
-"""How deep a body goes into itself, in metres: what no real body can do.
+"""How deep a body goes into itself and into the floor, in metres: what no real body can do.
 
 legs    one leg in the other            lap     a thigh, shin or foot in the trunk or head
-arms    a forearm or hand in the trunk, head or legs      cross   one forearm or hand in the other"""
+arms    a forearm or hand in the trunk, head or legs      cross   one forearm or hand in the other
+floor   any part under the floor"""
 import numpy as np
 
 # How much deeper than the good form a mistake may go. Soft parts touch in a deep squat, so a little is right.
-ROOM = dict(legs=.008, lap=.025, arms=.015, cross=.012)
+ROOM = dict(legs=.008, lap=.025, arms=.015, cross=.012, floor=.012)
 # What is never a fault, however the good form does.
-FREE = dict(legs=.010, lap=.030, arms=.020, cross=.020)
+FREE = dict(legs=.010, lap=.030, arms=.020, cross=.020, floor=.030)
 # How much of a mistake is tried, most first.
 SHARES = (1., .85, .7, .55, .42, .3)
 
@@ -37,12 +38,12 @@ def parts(r):
 
 def inside(r, Ms, moments=18):
     """The deepest of each kind over the movement. Ms: (frames, joints, 3, 4)."""
-    S = parts(r); own = r.weight.argmax(1); most = dict(legs=0., lap=0., arms=0., cross=0.)
+    S = parts(r); own = r.weight.argmax(1); most = dict(legs=0., lap=0., arms=0., cross=0., floor=0.)
     for i in np.unique(np.linspace(0, len(Ms) - 1, moments).astype(int)):
         M = np.asarray(Ms[i], float); s = r.pose(M)
         def of(k): x = S[k]; return s[x], np.einsum('kij,kj->ki', M[own[x]][:, :, :3], r.face[x])
         L, R, T, G, FL, FR, B = (of(k) for k in ('legL', 'legR', 'trunk', 'legs', 'foreL', 'foreR', 'solid'))
-        for k, v in dict(legs=min(deep(L[0], *R), deep(R[0], *L)), lap=deep(G[0], *T), arms=max(deep(FL[0], *B), deep(FR[0], *B)), cross=deep(FL[0], *FR)).items(): most[k] = max(most[k], v)
+        for k, v in dict(legs=min(deep(L[0], *R), deep(R[0], *L)), lap=deep(G[0], *T), arms=max(deep(FL[0], *B), deep(FR[0], *B)), cross=deep(FL[0], *FR), floor=-float(np.partition(s[:, 1], 4)[4])).items(): most[k] = max(most[k], v)
     return most
 
 

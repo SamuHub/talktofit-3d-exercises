@@ -83,6 +83,10 @@ def spoil(b, e, mistake, amount=1.):
     for c in mistake[4]:
         if isinstance(c, dict): opts.update(c)
         else: c(K, w)
+    shin = lambda k, q: float(k['lean']) - float(k['hf' + q]) + float(k['kb' + q])       # 90: flat on the floor
+    if modes.get('at') == 'knees' and modes.get('lf', 'p') == 'p' and all(abs(shin(o, q) - 90) < 9 for o in K0 for q in LR):      # the trunk and thighs turn over the knees, the shins stay down
+        for o, k in zip(K0, K):
+            for q in LR: k['kb' + q] = max(2., float(k['kb' + q]) + shin(o, q) - shin(k, q))
     if amount < 1:
         for o, k in zip(K0, K): part(o, k, amount)
     if opts.pop('refit', False) and 'fit' in s['modes']: modes['fit'] = s['modes']['fit']
@@ -162,7 +166,7 @@ def of(e):
         if i == 'calf-press': return [half('Only half of the way', 'feet', .45), TEMPO]
         if has('hack', 'pendulum', 'sissy'): return [knees(.34), half('Not deep enough', 'hips', .55, 'side'), TEMPO]
         if has('extension'): return [half('Knees do not straighten', 'knees', .6), M('lift', 'Back leaves the pad', 'back', 'side', add(1, 0, lean=15, bend=8)), TEMPO]
-        if has('nordic'): return [M('hips', 'Hips bend', 'hips', 'side', add(1, .2, lean=26, hf=34)), half('Stopping too early', 'knees', .5, 'side')]
+        if has('nordic'): return [M('hips', 'Hips bend', 'hips', 'side', add(1, .2, lean=8, hf=40)), half('Stopping too early', 'knees', .5, 'side')]
         LIFT = M('lift', 'Hips lift to help', 'hips', 'side', add(1, 0, lean=11, bend=-21, hip=(0, .035, 0)))
         if i in ('seated-leg-curl', 'seated-single-leg-curl'): LIFT = M('lean', 'Body leans forward to help', 'torso', 'side', add(1, 0, lean=16, bend=10))
         if i == 'hamstring-curl': LIFT = M('lean', 'Body tips forward to help', 'torso', 'side', add(1, 0, lean=20, bend=6))
@@ -194,7 +198,7 @@ def of(e):
         if has('tate'): return [M('wide', 'Elbows spread apart', 'elbows', 'home', add(1, .6, h=(.085, 0, 0)), put(1, .6, el=(1, .45, .1))), half('Only half of the way', 'elbows', .5, 'side'), *lift]
         if has('skullcrusher', 'jm-press'): return ([M('wide', 'Elbows spread apart', 'elbows', 'home', add(1, .8, u=(.42, 0, 0), el=(.8, 0, 0)))] if arm == 'fk' else [flare(start=.8)]) + [half('Only half of the way', 'elbows', .5, 'side'), *lift]
         if has('pullover'): return [M('arch', 'Ribs lift and the back arches', 'back', 'side', add(1, .1, lean=20, bend=-31, nod=4)), half('Only half of the way', 'shoulders', .5, 'side'), TEMPO]
-        return [flare(el=(1, .05, .15), amount=.9 if arm == 'bar' and not has('close') else .5), half('Only half of the way down', 'chest', .48, 'side'), *lift]
+        return [flare(el=(1, .05, .15), amount=.7 if has('barbell-high-incline') else .9 if arm == 'bar' and not has('close') else .5), half('Only half of the way down', 'chest', .48, 'side'), *lift]
     if set_ == 'g_push':
         if has('dip'): return [half('Only half of the way down', 'elbows', .45, 'side'), shrug(.05, .6), flare(el=(1, 0, -.1))]
         if has('support-hold'): return [shrug(.05, 1.), slouch(22)]
@@ -250,7 +254,7 @@ def of(e):
     if set_ == 'r_cardio':
         if has('swim'): return [M('head', 'Head lifts out of the water', 'neck', 'side', add(1, 1, nod=-34)), M('sink', 'Legs sink', 'hips', 'side', add(1, 1, hf=26, kb=10))]
         if has('rowing-machine', 'rowing-'): return [slouch(19), M('over', 'Leaning too far back', 'back', 'side', each(lambda k, x: k.update(lean=num(k['lean']) - 20) if float(k['lean']) < 0 else None)), M('early', 'Arms bend too early', 'elbows', 'side', each(lambda k, x: k.update(hwL=num(k['hwL']) + V(0, .02, -.20), hwR=num(k['hwR']) + V(0, .02, -.20)) if .3 < float(k['swL']) < .9 else None))][:2]
-        if has('cycl', 'steady-state-ride', 'bike'): return [slouch(26), M('knees', 'Knees point outwards', 'knees', 'front', add(1, 1, kn=(.75, 0, 0))), shrug(.05, 1.)]
+        if has('cycl', 'steady-state-ride', 'bike'): return [slouch(26) if not has('assault') else M('slouch', 'Upper back slouches', 'back', 'side', add(1, 1, bend=34, lean=-26, nod=9, sh=(0, .012, .026))), M('knees', 'Knees point outwards', 'knees', 'front', add(1, 1, kn=(.75, 0, 0))), shrug(.05, 1.)]
         if has('elliptical', 'arc-trainer', 'stair', 'versa'): return [M('lean', 'Hanging on the handles', 'back', 'side', add(1, 1, lean=14, bend=14)), knees(.6), shrug(.05, 1.)][:2 if has('versa') else 3]
         if has('sled'): return [back(26, 1.), neck(28, 1.), stiff(.5, 'Legs stay too straight')] if has('push') else [back(26, 1.), neck(28, 1.)]
         if has('ski'): return [back(26, 1.), TEMPO]
@@ -310,19 +314,21 @@ def mobility(e, has):
     if has('cat-camel'): return [half('Back moves only a little', 'back', .35, 'side'), TEMPO]
     if has('neck-curl', 'neck-extension'): return [M('lift', 'Shoulders lift to help', 'shoulders', 'side', add(1, 0, bend=16 if has('curl') else -14)), half('Head moves only a little', 'neck', .45, 'side'), TEMPO]
     if has('chin-tuck', 'lateral'): return [M('shrug', 'Shoulders lift', 'shoulders', 'front', add(1, .6, sh=(0, .05, 0))), slouch(20), TEMPO]
+    if has('quadruped-thoracic'): return [M('slouch', 'Upper back slouches', 'back', 'side', add(1, 1, bend=28, lean=-28, nod=8, sh=(0, .012, .026), hL=(0, 0, .10))), half('Not far enough', 'torso', .45), TEMPO]
     if has('balance'): return [M('side', 'Hip drops to the side', 'hips', 'front', add(1, 1, pside=13, side=-15, hip=(.05, -.012, 0))), M('knees', 'Knee caves in', 'knees', 'front', add(1, 1, kn=(-.42, 0, 0), drop=.02))]
     if has('pelvic', 'shoulder-roll', 'ankle-circles', 'hip-rotation'): return [slouch(26), half('Movement is too small', 'hips' if has('pelvic', 'hip') else 'shoulders' if has('shoulder') else 'feet', .4), TEMPO]
     if has('heel-and-toe', 'leg-swings', 'knee-hugs'): return [slouch(26), TEMPO]
-    if has('variation-four'): return [M('arch', 'Lower back arches too much', 'back', 'side', add(1, .4, bend=-14, lean=5, nod=10)), bent(40)]
+    if has('variation-four'): return [M('arch', 'Lower back arches too much', 'back', 'side', add(1, .4, bend=-16, lean=13, nod=4)), bent(40)]
     if has('prone', 'abdominals'): return [M('shrug', 'Shoulders sink to the ears', 'shoulders', 'home', add(1, .3, sh=(0, .05, 0))), M('neck', 'Head is thrown back', 'neck', 'side', add(1, .2, nod=-32))]
     if has('ankle-dorsi'): return [M('heels', 'Heel comes off the floor', 'feet', 'side', add(1, 0, fp=16)), M('knees', 'Knee caves in', 'knees', 'front' if not has('wall') else 'home', add(1, 0, kn=(-.42, 0, 0)))]
     if has('knee-flexion'): return [half('Knee bends only a little', 'knees', .45, 'side'), TEMPO]
-    if has('supine-overhead'): return [M('half', 'Arms stop too early', 'shoulders', 'side', each(lambda k, x: k.update(uL=V(.12, .35, 1), uR=V(.12, .35, 1)) if num(k['uL'])[1] > .8 else None)), arch(-18, .4), TEMPO]
+    if has('supine-overhead'): return [M('half', 'Arms stop too early', 'shoulders', 'side', each(lambda k, x: k.update(uL=V(.12, .35, 1), uR=V(.12, .35, 1)) if num(k['uL'])[1] > .8 else None)), M('arch', 'Lower back arches', 'back', 'side', add(1, .4, bend=-24, lean=20, nod=4)), TEMPO]
     if has('thomas'): return [M('arch', 'Lower back arches', 'back', 'side', add(1, 1, bend=-13, lean=5, nod=12)), half('Leg does not reach down', 'hips', .45, 'side')]
     if has('open-book'): return [M('hips', 'Hips roll back with the chest', 'hips', 'home', each(lambda k, x: k.update(pturn=num(k['pturn']) + 0.5 * num(k['twist'])))), half('Not far enough', 'torso', .55), TEMPO]
     if has('foam-roller'): return [M('neck', 'Head hangs back', 'neck', 'side', add(1, 0, nod=-28)), half('Not far enough', 'torso', .45), TEMPO]
     if has('wall-shoulder'): return [shrug(.05, 1.), half('Not far enough', 'torso', .45), TEMPO]
     if has('wrist'): return [slouch(26, .8), half('Not far enough', 'wrists', .45), TEMPO]
+    if has('frog-rock'): return [M('slouch', 'Upper back slouches', 'back', 'side', add(1, .8, bend=26, lean=-13, nod=-6)), half('Not far enough', 'hips', .45), TEMPO]
     if has('half-kneeling', 'groin', 'frog', 'switches'): return [slouch(26 if not has('switches') else 13, .8), half('Not far enough', 'hips', .45), TEMPO]
     if has('spiderman', 'worlds', 'mermaid', 'thoracic'): return [slouch(26, .8), half('Not far enough', 'torso', .45), TEMPO]
     return [half('Not far enough', 'torso', .45), TEMPO]

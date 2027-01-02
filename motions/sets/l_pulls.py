@@ -22,14 +22,14 @@ def pullup(name, m=PM, gw=.165, th=OV, el=(1, -.7, -.1), gear=rack, base={}, key
 CHIN = dict(gw=.105, th=UN, el=(.12, -1, .7)); NEUT = dict(gw=.115, th=(0, 0, -1), el=(.30, -1, .15), gear=neutral_rack)
 pullup('Pull Ups'); pullup('Wide-Grip Pull-Up', 'la ub.9 bi.5 rd.5 fa.5 tp.3', gw=.235, el=(1, -.5, -.25), top=dict(bar=(.075, .185))); pullup('Chin Ups', 'la bi.9 ub.7 fa.5 ch.2', **CHIN); pullup('Neutral-Grip Pull-Up', 'la bi.8 ub.8 fa.6', **NEUT)
 def weight(g):
-    b = lambda i: g.at('hips', i) + g.M[i][0][:, :3] @ V(0, .02, .13); r = lambda s: (lambda i: g.at('hips', i) + g.M[i][0][:, :3] @ V(s * .125, .03, .135)); d = lambda i: b(i) + V(0, -.42, .11)
+    b = lambda i: g.at('hips', i) + g.M[i][0][:, :3] @ V(0, .02, .13); r = lambda s: (lambda i: g.at('hips', i) + g.M[i][0][:, :3] @ V(s * .125, .03, .135)); d = lambda i: b(i) + V(0, -.42, .05)
     for s in (-1, 1): g.move(0, .014, .014, STEEL, r(s), d)
     g.move(0, .34, .34, RUBBER, lambda i: d(i) + V(0, -.12, -.02), lambda i: d(i) + V(0, -.12, .025)); rack(g)
 pullup('Weighted Pull Ups', gear=weight)
 def assist_band(g): rack(g); y, z = g.bars[0][1:]; f = lambda i: g.sole('L', i, .0, .02); [g.wrap(V(s * .02, y, z), lambda i, s=s: f(i) + V(s * .05, .10, 0), V(0, 0, 1), .03) for s in (-1, 1)]; g.stretch(lambda i: f(i) + V(-.05, .10, 0), f, .04); g.stretch(lambda i: f(i) + V(.05, .10, 0), f, .04)
 pullup('Band Assisted Pull-Up', gear=assist_band, base=dict(hfL=6, kbL=8, apL=0, haL=-3, hfR=2, kbR=60))
-def foot_box(g): rack(g); q = g.sole('L', 0); r = g.sole('R', 0); c = (q + r) / 2; h = c[1] - .005; g.box([0, h / 2, c[2] + .04], [.55, h, .42], WOOD, .015)
-ex('Foot Assisted Pull-Up', PM + ' q.3', [{**LOW, 'bar': (.70, .06), 'lean': 2}, {**UPP, 'lean': -8}], 3.6, (.05, .44, .50, .93), {'pin': (0, 1.72, 0), 'gw': .165, 'th': OV, 'el': (1, -.7, -.1), 'fw': .06, 'fo': 6, 'fy': .30, 'fz': .06, 'kn': (.15, .2, 1)}, arm='bar', barf='sh', root='pin', at='hands', rig='grip', gear=foot_box, camera=(.8, .10, 1))
+def foot_box(g): rack(g); q = g.sole('L', 0); r = g.sole('R', 0); c = (q + r) / 2; h = g.skin(('footL', 'footR'))[:, 1].min() + .004; g.box([0, h / 2, c[2] + .04], [.55, h, .42], WOOD, .015)
+ex('Foot Assisted Pull-Up', PM + ' q.3', [{**LOW, 'bar': (.70, .06), 'lean': 2}, {**UPP, 'lean': -8}], 3.6, (.05, .44, .50, .93), {'pin': (0, 1.72, 0), 'gw': .165, 'th': OV, 'el': (1, -.7, -.1), 'fw': .06, 'fo': 6, 'fy': .30, 'fz': .06, 'fp': 20, 'kn': (.15, .2, 1)}, arm='bar', barf='sh', root='pin', at='hands', rig='grip', gear=foot_box, camera=(.8, .10, 1))
 def assisted(g):
     rack(g); k = lambda i: (g.at('kneeL', i) + g.at('kneeR', i)) / 2 + V(0, -.075, -.10); g.move(1, .40, .30, PAD, lambda i: k(i) + V(0, -.07, 0), k); g.move(1, .06, .06, FRAME, lambda i: k(i) + V(0, -.10, 0), lambda i: V(0, k(i)[1] - .10, -.62)); g.beam([0, 0, -.64], [0, 2.2, -.64], .08); g.box([0, .03, -.4], [.62, .06, .9]); g.tower(-.72, .5, height=2.1)
 pullup('Machine Assisted Pull Up', gear=assisted, base=dict(hf=0, kb=88, ha=1, ap=50))

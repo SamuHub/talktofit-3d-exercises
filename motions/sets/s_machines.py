@@ -49,9 +49,9 @@ def press45(name, single=False):
     def step(k, sw, p):
         s = SIDE(k)
         if single and k == 'L': return V(-.64 * p['S'], .012, -.10), UP, V(-.15, 0, 1)
-        c, n = P.face(plate, (0, -1, -1), **sled(p)); along = V(0, .7071, -.7071); return c + V(s * (.13 if not single else .07) * p['S'], 0, 0) + along * .0 - n * .0, n, along
+        c, n = P.face(plate, (0, -1, -1), **sled(p)); along = V(0, .7071, -.7071); return c + V(s * (.13 if not single else .07) * p['S'], 0, 0) + along * .06, n, along      # high on the plate: the heels stay down at the bottom
     hold = lambda k, sw, p: (V(SIDE(k) * GRIPS['x'], GRIPS['y'], GRIPS['z'] - .20 * (1 - p['S'])), V(0, .45, 1))
-    fit(name, [dict(sw=-.18 if single else -.23), dict(sw=.74)], {**dict(hip=(0, .56, -.55), lean=lean_of(P, back), bend=4, kn=(.30, 1, -.35), el=(.7, -.8, -.4), nod=16, fo=8), **(dict(knL=(1.2, .7, .3), foL=0) if single else {})}, times=None, root='sit', sit=pads(P, (('chest', 'pelvis'), back, (0, 1, 1), None), (('pelvis', 'thigh'), seat, UP, None)), leg='on', step=step, arm='on', hold=hold,
+    fit(name, [dict(sw=-.18 if single else -.23), dict(sw=.50)], {**dict(hip=(0, .56, -.55), lean=lean_of(P, back), bend=4, kn=(.30, 1, -.35), el=(.7, -.8, -.4), nod=16, fo=8), **(dict(knL=(1.2, .7, .3), foL=0) if single else {})}, times=None, root='sit', sit=pads(P, (('chest', 'pelvis'), back, (0, 1, 1), None), (('pelvis', 'thigh'), seat, UP, None)), leg='on', step=step, arm='on', hold=hold,
         gear=lambda g: (g.place(P, sled=lambda i: sled(g.W[i]['p'])['sled']), side_grips(g)), camera=(1, .22, .35))
 press45('Machine Leg Press'); press45('Machine 45 Degree Single Leg Press', True)
 
@@ -62,10 +62,10 @@ def calf_press():
         """Up, along the toes, from the ball of the foot to the ankle."""
         a = np.radians(p['fpR']); toes = along * np.cos(a) - n * np.sin(a); up = n * np.cos(a) + along * np.sin(a); b = p['b']; lift = n * max(0., np.sin(a)) * (b.toe - b.ball[2]) * .75; return up, toes, up * b.p['ankleR'][1] - toes * (b.ball[2] - b.p['ankleR'][2]) + lift, lift
     def sled(p):
-        a = foot(p)[2] @ n; r = foot({**p, 'fpR': 0})[2] @ n; return bigger(p, .14 - (a - r) / .5, 2.6)
+        a = foot(p)[2] @ n; r = foot({**p, 'fpR': 0})[2] @ n; return bigger(p, .13 - (a - r) / .27, 3.1)
     def step(k, sw, p):
-        c, _ = P.face(plate, n, sled=sled(p)); up, toes, _, lift = foot(p); b = p['b']; ball = c + V(SIDE(k) * .155 * p['S'], 0, 0) - along * .30 + lift; return ball + toes * (.5 * (b.toe + b.heel) - b.ball[2]), up, toes
-    fit('Calf Press', [dict(fpR=-16, fpL=0), dict(fpR=34, fpL=0)], dict(hip=(0, .56, -.55), lean=lean_of(P, back), bend=4, kn=(.10, 1, -.35), el=(.7, -.8, -.4), nod=16), root='sit', sit=pads(P, (('chest', 'pelvis'), back, (0, 1, 1), None), (('pelvis', 'thigh'), seat, UP, None)), leg='on', step=lambda k, sw, p: step(k, sw, p), arm='on',
+        c, _ = P.face(plate, n, sled=sled(p)); up, toes, _, lift = foot(p); b = p['b']; ball = c + V(SIDE(k) * .155 * p['S'], 0, 0) - along * .33 + lift; return ball + toes * (.5 * (b.toe + b.heel) - b.ball[2]), up, toes
+    fit('Calf Press', [dict(fpR=6, fpL=6), dict(fpR=36, fpL=36)], dict(hip=(0, .56, -.55), lean=lean_of(P, back), bend=4, kn=(.10, 1, -.35), el=(.7, -.8, -.4), nod=16), root='sit', sit=pads(P, (('chest', 'pelvis'), back, (0, 1, 1), None), (('pelvis', 'thigh'), seat, UP, None)), leg='on', step=lambda k, sw, p: step(k, sw, p), arm='on',
         hold=lambda k, sw, p: (V(SIDE(k) * GRIPS['x'], GRIPS['y'], GRIPS['z'] - .20 * (1 - p['S'])), V(0, .45, 1)), gear=lambda g: (g.place(P, sled=lambda i: sled(g.W[i]['p'])), side_grips(g)), camera=(1, .22, .35))
 calf_press()
 
@@ -189,19 +189,20 @@ BED = {'olympic-flat-bench': .32, 'bench-0': .17, 'bench-30': .24, 'bench-45': .
 def on_bench(e, piece, sit=False, z=None):
     """sit: on the end of a flat bench."""
     b, m = e['spec']['base'], e['spec']['modes']; hz = -.40 if z is None else z; here = .42 if sit else BED[piece]; P = Piece(piece, (0, 0, hz - here)); back, seat = P.spot('back|^pad', 'uphol'), P.spots('seat', 'uphol'); seat = max(seat, key=lambda s: s['area']) if seat else back
-    slope = np.degrees(np.arctan2(*(lambda a: (a[1], -a[2]))(back['axes'][0] if back['axes'][0][2] < 0 else -back['axes'][0]))); hips = [('hips', lambda sw, p: V(0, 0, hz), (0, 0, 1))]
+    tilt = lambda s: (lambda a: np.degrees(np.arctan2(a[1], -a[2])))((lambda a: a if a[2] < 0 else -a)(max(s['axes'][:2], key=lambda a: abs(a[2])))); slope = tilt(back); hips = [('hips', lambda sw, p: V(0, 0, hz), (0, 0, 1))]
     if sit: m['sit'] = pads(P, (('pelvis', 'thigh'), seat, UP, None)) + hips
     elif slope > 8: m['sit'] = pads(P, (('chest', 'pelvis'), back, (0, .1, 1), None), (('pelvis', 'thigh'), seat, UP, None)); b['lean'] = -90 + slope
     else: m['sit'] = pads(P, (('chest', 'pelvis') if slope > -2 else ('chest',), back, UP, None)) + hips; b['lean'] = -90 + slope
+    if slope < -2 and tilt(seat) > slope + 2: b.update(lean=-90 + tilt(seat), bend=b.get('bend', 0) + .5 * (slope - tilt(seat)))      # the seat is flatter than the back: the hips follow the seat
     ends = np.concatenate([cloud(g['mesh'])[0] @ P.group(j)[:, :3].T + P.group(j)[:, 3] for j, g in enumerate(P.d['groups'])]); ends = ends[(ends[:, 1] < .10) & (abs(ends[:, 0]) > .15) & (ends[:, 2] > hz)]      # the foot of the bench between the feet
     if len(ends) and m.get('leg', 'plant') == 'plant' and m.get('stepping') is None and not any('fz' in k for k in e['spec']['keys']):
         front, back_ = ends[:, 2].max(), ends[:, 2].min(); ankle = -.0655 + b.get('fz', 0)
         if back_ - .19 < ankle < front + .075: m['own'] = lambda S: {'fz': (front + .075) / S + .0655}      # the heels stand in front of it
     m.update(root='sit', piece=P); b['hip'] = (0, b['hip'][1] + .06, hz); return P
-def hooked(e, P, x, sole, up, toes):
-    """The feet stay under the rollers of a decline bench."""
+def hooked(e, P, x, sole, up, toes, short=0.):
+    """The feet stay under the rollers of a decline bench. short: how much higher they are on a smaller body, whose shins are thinner."""
     for n in ('hf', 'kb', 'ha', 'ap'): e['spec']['base'].pop(n, None)
-    e['spec']['base'].setdefault('kn', (.15, 1, .3)); up, toes = unit(V(*up)), unit(V(*toes)); e['spec']['modes'].update(leg='on', step=lambda k, sw, p: (P.world(V(SIDE(k) * x, *sole)), up, toes)); [e['spec']['modes'].pop(n, None) for n in ('lf', 'legL', 'legR')]
+    e['spec']['base'].setdefault('kn', (.15, 1, .3)); up, toes = unit(V(*up)), unit(V(*toes)); e['spec']['modes'].update(leg='on', step=lambda k, sw, p: (P.world(V(SIDE(k) * x, *sole)) + UP * short * (1 - p['S']), up, toes)); [e['spec']['modes'].pop(n, None) for n in ('lf', 'legL', 'legR')]
 for e in ALL:
     n, s = e['name'], e['spec']; src = '' if not e['gear'] else e['gear'].__code__.co_names; lean = s['base'].get('lean', 0) if isinstance(s['base'], dict) else 0
     if s['modes'].get('root') != 'fix': continue
@@ -212,9 +213,9 @@ for e in ALL:
     rack = e['prop'] and e['prop'].startswith('bar') and 'Smith' not in n and 'Pullover' not in n and 'Skull' not in n
     if lean < -95:
         if rack: P = on_bench(e, 'olympic-decline-bench'); hooked(e, P, .135, (.632, .535), (0, .95, -.30), (0, .30, .95))
-        else: P = on_bench(e, 'ab-bench'); hooked(e, P, .15, (.547, .652), (0, .80, .60), (0, -.60, .80))
+        else: P = on_bench(e, 'ab-bench'); hooked(e, P, .15, (.547, .652), (0, .80, .60), (0, -.60, .80), .24)
         if n in ('Decline Crunch', 'Decline Sit-Up', 'Dumbbell Decline Crunch Behind Head'):      # the chest lifts, so the hips carry the body
-            pads_ = P.spots('back|seat|^pad', 'uphol'); near = min(pads_, key=lambda q: abs(q['mid'][2] - s['base']['hip'][2])); s['modes']['sit'] = pads(P, (('pelvis',), near, UP, None)) + [('hips', lambda sw, p, z=s['base']['hip'][2]: V(0, 0, z), (0, 0, 1))]
+            pads_ = P.spots('back|seat|^pad', 'uphol'); near = min(pads_, key=lambda q: abs(P.world(q['mid'])[2] - s['base']['hip'][2])); s['modes']['sit'] = [(q, lambda sw, p, f=f: (f(sw, p)[0] + UP * .006, *f(sw, p)[1:])) for q, f in pads(P, (('pelvis',), near, UP, None))] + [('hips', lambda sw, p, z=s['base']['hip'][2]: V(0, 0, z), (0, 0, 1))]
     elif lean < -80: on_bench(e, 'olympic-flat-bench' if rack else 'bench-0')
     elif lean < -55: on_bench(e, 'olympic-incline-bench' if rack else 'bench-30')
     else: on_bench(e, 'bench-45')
@@ -253,7 +254,7 @@ def air_bike(N=16):
     P = Piece('air-bike'); saddle = P.spot('^saddle'); grips = P.spots('^arm (left|right) .grip'); at = {'L': (V(-.214, .458, -.301), 2), 'R': (V(.214, .122, -.247), 3)}
     def step(k, sw, p): t = turn_(p); m, g_ = at[k]; q = P.point(m, g_, crank=t); a = np.radians(14 + 10 * np.sin(2 * np.pi * (t + (0 if k == 'L' else .5)))); toes = V(0, -np.sin(a), np.cos(a)); up = V(0, np.cos(a), np.sin(a)); return q + up * .016 - toes * .045, up, toes
     hold = lambda k, sw, p: P.grab(grips[0 if k == 'L' else 1], V(-SIDE(k), 0, 0), crank=turn_(p)); K = [dict(c=cs(j / N), twist=6 * np.sin(2 * np.pi * (j / N + .1)), pside=1.5 * np.sin(2 * np.pi * j / N)) for j in range(N)]
-    fit('Assault Bike', K, dict(hip=(0, 1.03, -.47), lean=25, bend=8, nod=-22, sh=(0, 0, .02), kn=(.08, .2, 1), el=(.7, -1, -.2), fo=3), flow=True, times=[j / N for j in range(N)], root='sit', still=False, own=lambda S: {'lean': 25 + (1 - S) * 60}, sit=pads(P, (('pelvis', 'thigh'), saddle, UP, None)) + [('hips', lambda sw, p: V(0, 0, -.47 + .9 * (1 - p['S'])), (0, 0, 1))], arm='on', hold=hold, leg='on', step=step, fast=95,
+    fit('Assault Bike', K, dict(hip=(0, 1.03, -.47), lean=25, bend=8, nod=-22, sh=(0, 0, .02), kn=(.08, .2, 1), el=(1.2, -1, -.4), fo=3), flow=True, times=[j / N for j in range(N)], root='sit', still=False, own=lambda S: {'lean': 25 + (1 - S) * 60}, sit=pads(P, (('pelvis', 'thigh'), saddle, UP, None)) + [('hips', lambda sw, p: V(0, 0, -.47 + .9 * (1 - p['S'])), (0, 0, 1))], arm='on', hold=hold, leg='on', step=step, fast=95,
         gear=lambda g: g.place(P, crank=lambda i: turn_(g.W[i]['p'])), camera=(1, .14, .45))
 air_bike()
 def stairs(cycles=3, N=16):

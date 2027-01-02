@@ -26,9 +26,9 @@ pushup('Incline Push Up', PU, hy=.44, gear=bench_x(.44)); pushup('Bodyweight Ele
 def low_bar(h): return lambda g: (g.tube([-.75, h * g.S, 0], [.75, h * g.S, 0], .016), [(g.beam([s * .72, 0, 0], [s * .72, h * g.S + .06, 0], .05), g.box([s * .72, .02, 0], [.06, .04, .5])) for s in (-1, 1)])
 FEETB = lambda h: (lambda g: bench_x(h, g.at('ankleR')[2] + .06, .95)(g))
 def feet_bench(h): return lambda g: (g.slab([0, h * g.S, g.at('ankleR')[2] + .02], UP_, (.95, .34, .09)), [(g.beam([s * .34, 0, g.at('ankleR')[2]], [s * .34, h * g.S - .08, g.at('ankleR')[2]], .05), g.box([s * .34, .02, g.at('ankleR')[2]], [.05, .04, .42])) for s in (-1, 1)])
-pushup('Decline Push Up', 'ch.9 fd.9 tr.7 co.5', fy=.42, arm=.492, gear=feet_bench(.42))
+pushup('Decline Push Up', 'ch.9 fd.9 tr.7 co.5', fy=.42, arm=.492, fz=.045, gear=feet_bench(.42))
 def swiss(g): t = (g.sole('L', 0, 0, .10) + g.sole('R', 0, 0, .10)) / 2; g.move(2, .60, .60, BLUE, lambda i: V(0, 0, t[2] - .05), lambda i: V(0, .60, t[2] - .05))
-pushup('Stability Ball Feet Elevated Push-Up', 'ch fd.8 tr.7 co.8', fy=.59, arm=.485, gear=swiss)
+pushup('Stability Ball Feet Elevated Push-Up', 'ch fd.8 tr.7 co.8', fy=.59, arm=.485, fz=.05, gear=swiss)
 def bells(g): [kettlebell(g.mesh, g.grip(k, 0), (0, -1, 0), (0, 0, 1)) for k in 'LR']
 # grips in the hand: dumbbells or a bar instead of the floor
 def gripped(name, m, wide, y, th, el, hy=0, fy=0, gear=None, prop='dumbbell', held='LR', **kw):

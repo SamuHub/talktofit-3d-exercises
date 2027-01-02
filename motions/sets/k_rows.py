@@ -25,7 +25,7 @@ ex('Pendlay Row', RM, [dict(lean=80, drop=.105, bar=down(80, .64)[1:]), dict(lea
 NT = lambda lean: (0, np.sin(np.radians(lean)), np.cos(np.radians(lean)))
 def drow(name, m=RM, lean=56, out=.13, top=(.11, -.30, .06), el=(.22, -.1, -1), base={}, prop='dumbbell', held='LR', th=None, **kw): ex(name, m, [dict(h=down(lean, out=out)), dict(h=top)], 3.2, REP, {**BO, 'lean': lean, 'hip': (0, 0, -.225), 'th': th or NT(lean), 'el': el, **base}, prop=prop, held=held, **{'arm': 'ik', 'af': 'c', 'root': 'high', 'camera': cam, **kw})
 drow('Dumbbell Row Bilateral'); drow('Kettlebell Row', prop='kettlebell', out=.02, top=(.13, -.20, .12))
-ex('Backpack Row', RM, [dict(h=(-.135, *down(56, .60)[1:])), dict(h=(-.135, -.30, .20))], 3.2, REP, {**BO, 'lean': 56, 'th': OV, 'el': (.7, -.1, -1)}, prop='backpack', arm='ik', af='c', load=.2, camera=cam)
+ex('Backpack Row', RM, [dict(h=(-.135, *down(56, .60)[1:])), dict(h=(-.135, -.10, .27))], 3.2, REP, {**BO, 'lean': 56, 'th': OV, 'el': (.7, -.1, -1)}, prop='backpack', arm='ik', af='c', load=.2, camera=cam)
 def band_feet(g): [(g.wrap(g.underfoot(k), lambda i, k=k: g.grip(k, i), V(s, 0, .25)), g.handle(k)) for s, k in SIDES_]
 drow('Band Row', prop=None, held=None, gear=band_feet, rig='grip', load=0)
 ALTR = lambda lo, hi: [dict(h=lo), dict(hL=hi, hR=lo), dict(hR=hi, hL=lo)]
@@ -56,7 +56,7 @@ ex('Landmine T Bar Rows', RM, [dict(h=(-.12, *down(50, .60)[1:])), dict(h=(-.12,
 # --- on a bench, chest down
 PI = dict(lean=56, hip=(0, .72, -.32), fw=.115, fo=8, fz=-.56, fp=40, kn=(.12, 0, 1), nod=-10)
 def prow(name, m=RM, top=(.05, -.28, .0), el=(.2, -.1, -1), th=None, base=PI, prop='dumbbell', held='LR', low=None, **kw): ex(name, m, [dict(h=low or down(base['lean'], .61)), dict(h=top)], 3.2, REP, {**base, 'th': th or NT(base['lean']), 'el': el}, prop=prop, held=held, **{**PIK, 'arm': 'ik', 'rig': 'grip', **kw})
-prow('Chest-Supported Dumbbell Row', el=(.6, -.1, -1), top=(.13, -.33, .02)); prow('Dumbbell Incline Row (Elbows In)', 'la ub.9 rd.5 bi.6')
+prow('Chest-Supported Dumbbell Row', el=(.6, -.1, -1), top=(.13, -.33, .02)); prow('Dumbbell Incline Row (Elbows In)', 'la ub.9 rd.5 bi.6', top=(.015, -.36, .06))
 def tmachine(g):
     prone_incline()(g); q = V(0, .30, g.at('hips')[2] - .55); h = lambda i: g.mid(i); D = max(np.linalg.norm(h(i) - q) for i in range(g.n)); u = lambda i: unit(h(i) - q); e = lambda s: (lambda i: q + u(i) * (D + s)); 
     for s in (-1, 1): off = V(s * .45, 0, 0); g.move(1, .045, .045, FRAME, lambda i, o=off: q + o, lambda i, o=off: h(i) + o)
@@ -67,7 +67,7 @@ prow('Chest-Supported T-Bar Row', low=(.02, *down(56, .60)[1:]), top=(.02, -.24,
 def tbar_machine(g):
     """Standing on a foot plate, the arm of the machine turns low in front."""
     q = V(0, .14, g.at('ankleR')[2] - 1.0); g.box([0, .05, g.at('ankleR')[2] + .04], [.80, .10 * g.S - .01, .46], DARK); h = lambda i: g.mid(i); g.move(1, .06, .06, FRAME, lambda i: q, h); g.bar(.10); e = lambda s: (lambda i: h(i) + unit(h(i) - q) * s); g.move(1, .05, .05, FRAME, h, e(.34)); g.move(0, .40, .40, RUBBER, lambda i: e(.24)(i) - X * .085, lambda i: e(.24)(i) - X * .035); g.move(0, .40, .40, RUBBER, lambda i: e(.24)(i) + X * .035, lambda i: e(.24)(i) + X * .085); g.box([0, .03, q[2]], [.6, .06, .10]); g.beam([0, .03, q[2]], [0, .14, q[2]], .08); [g.box([s * .43, .03, (q[2] + g.at('ankleR')[2]) / 2 + .1], [.06, .06, 1.45]) for s in (-1, 1)]
-ex('Machine Plate Loaded T Bar Row', RM, [dict(h=(.0, *down(50, .60)[1:])), dict(h=(.0, -.27, .19))], 3.2, REP, {**TB, 'fw': .10, 'fy': .10, 'drop': .085 - .1 / 1.82, 'th': OV, 'el': (.6, -.1, -1)}, arm='ik', af='c', load=.35, rig='grip', gear=tbar_machine, camera=cam)
+ex('Machine Plate Loaded T Bar Row', RM, [dict(h=(.0, *down(50, .60)[1:])), dict(h=(.0, -.14, .24))], 3.2, REP, {**TB, 'fw': .10, 'fy': .10, 'drop': .085 - .1 / 1.82, 'th': OV, 'el': (.6, -.1, -1)}, arm='ik', af='c', load=.35, rig='grip', gear=tbar_machine, camera=cam)
 SEAL = dict(lean=90, hip=(0, .86, 0), hf=-3, kb=8, ha=2, ap=52, nod=-14)
 def high_bench(g): g.flat_bench(1.30, .08, ('pelvis', 'chest'), .26)
 def seal(name, prop, top=(-.24, .165), gw=.19): ex(name, 'ub la.8 rd.7 tp.5 bi.5', [dict(bar=(0, .62)), dict(bar=top)], 3.2, REP, {**SEAL, 'th': OV, 'gw': gw, 'el': (.7, -.1, -1)}, prop=prop, arm='bar', barf='press', af='c', root='fix', leg='fk', gear=high_bench, camera=(1, .22, .5))

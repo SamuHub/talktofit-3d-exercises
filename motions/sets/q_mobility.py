@@ -5,6 +5,7 @@ from sets.a_squat import UP_, SIDES_
 from sets.i_raise import SEATB, bench_seat, PRONEI, PIK
 from sets.m_core import matf
 from sets.k_rows import KN, KNEEL
+from body import around
 from gear import FRAME, STEEL, PAD, DARK, RUBBER, WOOD, BAND, STRAP, BLUE
 SLOW = [(0, 0), (.06, 0), (.36, 1), (.66, 1), (.94, 0), (1, 0)]; CAM = (1, .22, .6); BY = dict(u=(.16, -1, .04), el=(.3, 0, -1), eb=12, tw=86)
 def hold(name, m, a, b, base, sec=6.0, **kw): ex(name, m, [a, b], sec, SLOW, base, **{'root': 'fix', 'rig': 'palm', 'camera': CAM, **kw})
@@ -28,13 +29,13 @@ hold('Thoracic Extension over Foam Roller', 'lb ub.7 ch.4', dict(bend=12, nod=10
 ex('Open Book Rotation', 'ob ub.6 ch.5', [dict(twist=0, uR=(0, -.02, 1), look=0), dict(twist=20, pturn=2, uR=(0, 1, .35), look=12), dict(twist=48, pturn=8, uR=(-.1, .22, -1), look=30), dict(twist=48, pturn=8, uR=(-.1, .22, -1), look=30), dict(twist=20, pturn=2, uR=(0, 1, .35), look=12)], 6.4, [0, .20, .40, .60, .80], {'pside': 90, 'hf': 84, 'kb': 88, 'ha': 0, 'haR': 1, 'uL': (0, .0, 1), 'shL': (-.045, 0, 0), 'elL': (1, 0, 0), 'ebL': 8, 'twL': 90, 'elR': (1, .1, 0), 'ebR': 8, 'twR': 90, 'floor': .018}, root='rest', ground=[('gripL', 'uL', 1, .016)], on=('pelvis', 'upperL', 'chest'), leg='fk', arm='fk', af='w', flow=True, rig='palm', gear=lambda g: (g.box([.10, .006, .10], [2.0, .012, 1.0], BLUE, .005), 0), camera=(.35, .5, 1))
 QW = dict(**{**FOURS, 'at': 'knees'}, lf='w', rig='palm-bend', gear=matf(-.75, .85)); QB = {**QUAD, 'hf': 0, 'h': (.185, 0, .49)}
 ex('Cat Camel', 'co lb.8 ub.6', [dict(lean=72, bend=36, nod=26), dict(lean=105, bend=-20, nod=-30)], 5.0, [0, .5], QB, flow=True, **QW)
-ex('Quadruped Thoracic Rotation', 'ob ub.8 rd.4', [dict(twist=-26, look=-10, lean=94), dict(twist=40, look=20, lean=90)], 5.0, SLOW, {**QB, **{k + 'R': v for k, v in HEAD.items()}, 'hL': (.14, 0, .47), 'hyL': 34}, **{**QW, 'arm': 'fk', 'armL': 'flat', 'af': 'c', 'camera': (.8, .25, .9)}); ALL[-1]['spec']['modes']['af'] = 'c'
+ex('Quadruped Thoracic Rotation', 'ob ub.8 rd.4', [dict(twist=-26, look=-10, lean=94), dict(twist=40, look=20, lean=90)], 5.0, SLOW, {**QB, **{k + 'R': v for k, v in HEAD.items()}, 'hL': (.14, 0, .51), 'hyL': 34}, **{**QW, 'arm': 'fk', 'armL': 'flat', 'af': 'c', 'camera': (.8, .25, .9)}); ALL[-1]['spec']['modes']['af'] = 'c'
 ex('Frog Rock Backs', 'ad g.7 hf.5', [dict(hf=4, lean=88, kb=104), dict(hf=50, lean=81, kb=150)], 4.6, SLOW, {**QB, 'ha': 46, 'hr': 0, 'kb': 94, 'h': (.16, 0, .56), 'nod': -14}, **{**QW, 'camera': (.8, .35, .8)})
 PRO = dict(hf=0, kb=2, ap=62, ha=3, nod=0, el=(.5, .2, -1)); PRW = dict(root='rest', on=('pelvis', 'thigh'), leg='fk', arm='flat', rig='palm-bend', gear=matf(-1.15, .75), camera=(1, .2, .5))
 UPP = dict(lean=76, bend=-34, hf=-14, nod=-8)
 ex('Prone Press Up Spinal Extension', 'lb tr.6 co.5', [dict(lean=89, bend=-6, hf=0, nod=-8), UPP], 4.6, (.05, .42, .56, .94), {**PRO, 'h': (.24, 0, .40)}, **PRW); ex('Abdominals Stretch Variation One', 'co hf.6', [{**UPP, 'bend': -26}, UPP], 6.0, SLOW, {**PRO, 'h': (.22, 0, .43)}, **PRW)
 ex('Abdominals Stretch Variation Three', 'co hf.5', [dict(bend=-19), dict(bend=-25, nod=-14)], 6.0, SLOW, {**PRO, 'lean': 84, 'hf': -6, 'nod': -6, 'u': (.12, -1, .12), 'el': (.05, 0, -1), 'eb': 92, 'tw': 180}, **{**PRW, 'arm': 'fk', 'af': 'w', 'rig': 'palm'})
-ex('Abdominals Stretch Variation Two', 'co hf.6 fd.4', [dict(bend=-2, lean=0, h=(.16, -.50, .02)), dict(bend=-24, lean=-15, nod=-22, h=(-.03, -.40, -.07))], 6.0, SLOW, {**KN, 'kb': 92, 'ap': 60, 'th': (0, .1, 1), 'el': (.4, 0, -1)}, root='pin', at='knees', leg='fk', lf='w', arm='ik', rig='palm', gear=matf(-.75, .45), camera=(1, .2, .5))
+ex('Abdominals Stretch Variation Two', 'co hf.6 fd.4', [dict(bend=-2, lean=0), dict(bend=-24, lean=-15, nod=-22)], 6.0, SLOW, {**KN, 'kb': 92, 'ap': 60, **HIPS}, root='pin', at='knees', leg='fk', lf='w', af='c', rig='palm', gear=matf(-.75, .45), camera=(1, .2, .5))
 # --- half kneeling
 HK = dict(hip=(0, .515, -.02), lean=0, fzR=.44, fzL=-.47, fpL=74, foL=0, foR=3, fwL=.062, fwR=.075, knL=(.05, -.6, 1), knR=(.12, .3, 1)); HKM = matf(-.75, .8)
 ex('Half Kneeling Hip Flexor Rock', 'hf q.7 g.4', [dict(), dict(hip=(0, .475, .135), lean=-4)], 3.6, REP, {**HK, **HIPS}, root='fix', rig='palm', gear=HKM, camera=CAM)
@@ -53,8 +54,12 @@ ex('Single Leg Balance Reach', 'g q.9 ab.8 h.5', [dict(drop=.006, hfL=16, kbL=98
 hug = dict(hfL=122, kbL=128, haL=2, apL=10, hL=(.10, 1.13, .39), hR=(-.09, 1.17, .40), drop=-.004, fpR=6, lean=-1); down = dict(hL=(.25, .84, .10), hR=(.25, .84, .10), hfL=0, kbL=4, hfR=0, kbR=4, drop=.004)
 ex('Walking Knee Hugs', 'g h.6 ca.5', [dict(hf=0, h=(.25, .84, .10), fw=.05), dict(hip=(.055, 0, 0), fwL=.06, fzL=.30, fyL=.72, fpL=6, fwR=.02, knL=(.1, .8, 1), fpR=8, drop=-.008, hL=(.085, 1.10, .43), hR=(-.05, 1.14, .43), lean=-2)], 5.4, None, {'fw': .05, 'fo': 5, 'th': (-1, .1, 0), 'el': (.7, -.6, -.4)}, root='high', arm='ik', hand='w', soft=True, rig='grip', camera=(1, .16, .7))
 e = ALL[-1]; k0, k1 = e['spec']['keys']; e['spec']['keys'] = alt(k0, k1); e['spec']['times'] = ALT
-def wall_side(g): x = -(.70 * g.S); g.box([x - .03, 1.05, .10], [.06, 2.1, 1.6], 0xDDE2E6, .01)
-ex('Standing Wall Shoulder Opening Stretch', 'ch fd.8 bi.5', [dict(turn=4, twist=2, uL=(1, .02, .02)), dict(turn=24, twist=16, uL=(1, .02, -.30))], 6.0, SLOW, {'fw': .055, 'fzR': .10, 'fzL': -.08, 'elL': (0, -1, -.1), 'ebL': 8, 'twL': 40, **{k + 'R': v for k, v in BY.items()}}, root='high', rig='palm', af='c', gear=wall_side, camera=(.5, .2, 1))
+def wall_side(g): x = -(WALLX * g.S); g.box([x - .03, 1.05, .10], [.06, 2.1, 1.6], 0xDDE2E6, .01)
+WALLX = .655
+def on_wall(k, sw, p):
+    """The palm lies flat on the wall with the fingers to the back, and stays there while the body turns away."""
+    S, b = p['S'], p['b']; Q = around(k, X, b)(Z); return V(-WALLX * S + b.lay(k, Q, 0, 0)[1], 1.40 * S, -.36 * S), Y, np.stack([Y, X, -Z], 1) @ Q
+ex('Standing Wall Shoulder Opening Stretch', 'ch fd.8 bi.5', [dict(pturn=-4, twist=-4), dict(pturn=12, twist=14, hip=(0, 0, -.03))], 6.0, SLOW, {'fw': .055, 'fzR': .10, 'fzL': -.08, 'elL': (0, -1, -.1), **{k + 'R': v for k, v in BY.items()}, 'uR': (.24, -1, .04)}, root='high', rig='palm-bend', armL='on', hold=on_wall, gear=wall_side, camera=(.5, .2, 1))
 # --- long lunges from the plank
 SL = dict(root='fix', arm='mix', palm=True, rig='palm-bend', fast=True, camera=(1, .22, .55)); SB = dict(fw=.075, fo=6, kn=(.1, -.2, 1), th=(0, .2, 1), el=(.6, .1, -.8), hw=(.19, 0, .30), fl=1, fzL=-1.075, fzR=-1.075, fpL=62, fpR=62, nod=-12)
 PLK = dict(hip=(0, .405, -.195), lean=78); SPI = dict(hip=(0, .335, -.215), lean=80, fzL=.24, fwL=.165, fpL=0, foL=14, knL=(.5, .4, 1), knR=(.05, -.5, 1)); MIDS = dict(hip=(0, .43, -.20), lean=80, fzL=-.42, fyL=.10, fwL=.12, fpL=44, knL=(.4, 0, 1))

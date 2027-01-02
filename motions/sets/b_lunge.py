@@ -61,10 +61,11 @@ def step(h, z=.36):
     return g_
 def stepup(name, m, arms, h=.40, knee=False, sec=5.6, back=0., **kw):
     sec *= 1.2 if knee else 1.
-    S = h / 1.82; a = dict(drop=.004, lean=2, hip=(0, 0, 0)); b = dict(drop=.012, lean=20, hip=(0, 0, .03), fzR=.36, fyR=h); c = dict(drop=.10 - S * .35, lean=28, hip=(0, 0, .20), fzR=.36, fyR=h, fpL=34 + 60 * back, fzL=-.06 - back)
-    top = dict(drop=.006 - S, lean=2, hip=(0, 0, .36), fzR=.36, fyR=h, fzL=.36, fyL=h); drive = dict(drop=.006 - S, lean=0, hip=(0, 0, .36), fzR=.36, fyR=h, fzL=.60, fyL=h + .46, fpL=12, knL=(.05, .8, 1)); e = drive if knee else top
-    mid = dict(drop=.04 - S * .7, lean=18, hip=(0, 0, .32), fzR=.36, fyR=h, fzL=-.05 - back, fyL=h + .09, fpL=30)
-    ex(name, m, [a, b, c, mid, e], sec, [(0, 0), (.03, 0), (.18, 1), (.23, 1), (.33, 2), (.42, 3), (.52, 4), (.60, 4), (.70, 3), (.79, 2), (.86, 1), (.97, 0), (1, 0)], {**ON, **arms}, root='high', lift=.05, box=True, gear=step(h), **kw)
+    S = h / 1.82; a = dict(drop=.004, lean=2, hip=(0, 0, 0)); b = dict(drop=.012, lean=20, hip=(0, 0, .03), fzR=.36, fyR=h); c = dict(drop=.10 - S * .35, lean=28, hip=(0, 0, .18), fzR=.36, fyR=h, fpL=46 + 60 * back, fzL=-.10 - back)
+    top = dict(drop=.006 - S, lean=2, hip=(0, 0, .36), fzR=.36, fyR=h, fzL=.36, fyL=h); drive = dict(drop=.006 - S, lean=0, hip=(0, 0, .36), fzR=.36, fyR=h, fzL=.80, fyL=h + .46, fpL=8, knL=(.05, .8, 1)); e = drive if knee else top
+    mid = dict(drop=.04 - S * .7, lean=18, hip=(0, 0, .32), fzR=.36, fyR=h, fzL=-.05 - back, fyL=h + .09, fpL=72)
+    by = dict(drop=.02 - S * .92, lean=8, hip=(0, 0, .35), fzR=.36, fyR=h, fzL=.24, fyL=h + .20, fpL=48, knL=(.05, .4, 1))      # the free foot swings past the standing leg, toes down
+    ex(name, m, [a, b, c, mid, e] + [by] * knee, sec, [(0, 0), (.03, 0), (.18, 1), (.23, 1)] + ([(.31, 2), (.39, 3), (.46, 5), (.55, 4), (.57, 4), (.66, 5), (.74, 3), (.81, 2), (.87, 1)] if knee else [(.33, 2), (.42, 3), (.52, 4), (.60, 4), (.70, 3), (.79, 2), (.86, 1)]) + [(.97, 0), (1, 0)], {**ON, **arms}, root='high', lift=.05, box=True, gear=step(h), **kw)
 stepup('Bodyweight Step-Up', M, LOOSE); stepup('Dumbbell Step-Up (Low)', M, HANG, h=.24, **DB); stepup('Dumbbell Step-Up High', M, HANG, h=.50, back=.09, **DB); stepup('Step-Up with Knee Drive', M + ' hf.5', LOOSE, knee=True)
 stepup('Barbell Step Up Knee Drive', M + ' hf.5', BACK, h=.36, knee=True, **BB); stepup('Barbell Front Rack Step Up Knee Drive', M + ' hf.5 co.4', front_bar(), h=.36, knee=True, prop='bar', arm='bar', barf='front')
 # one leg

@@ -166,7 +166,7 @@ def sled(z, high=True, strap=False):
         g.box([0, .08, z0 + .32], [.56, .03, .60], FRAME); g.tube([0, .09, z0 + .34], [0, .50, z0 + .34], .024, STEEL); [g.fix(0, .45, .45, c, [0, .10 + .06 * j, z0 + .34], [0, .15 + .06 * j, z0 + .34]) for j, c in enumerate((RUBBER, 0x35414D, RUBBER))]
         if strap: [(g.handle(k), g.move(1, .03, .006, STRAP, lambda i, k=k: g.grip(k, i), lambda i, s=s: V(s * .20, .10, z0 + .02))) for s, k in ((-1, 'L'), (1, 'R'))]
     return g_
-def push(p, L=.02, B=.62): f = lambda q: foot(q, L, B, .60, .13, .02, 52, 18); return {**both(f(p), f(p + .5)), 'hip': (0, 0, -.06), 'drop': .115 + .006 * cos(2 * p), 'lean': 56, 'pside': 2 * sin(p), 'nod': -20}
+def push(p, L=.02, B=.62): f = lambda q: (lambda o: {**o, 'fp': o['fp'] + 16})(foot(q, L, B, .60, .13, .02, 44, 14)); return {**both(f(p), f(p + .5)), 'hip': (0, 0, -.06), 'drop': .115 + .006 * cos(2 * p), 'lean': 56, 'pside': 2 * sin(p), 'nod': -20}
 PB = dict(fw=.055, fo=5, kn=(.12, .2, 1), h=(.265, .92, .80), th=(0, 1, 0), el=(.5, -1, -.2)); cycle('Sled Push/Pull', 'q g.9 ca.8 h.6 co.5 tr.4', push, 1.3, base=PB, arm='ik', hand='w', soft=True, rig='grip', gear=sled(.80), camera=(1, .18, .5))
 def pull(p):
     f = lambda q: foot(1 - q % 1, .30, .26, .60, .09, .0, 22, -8); return {**both(f(p), f(p + .5)), 'hip': (0, 0, -.16), 'drop': .13 + .006 * cos(2 * p), 'lean': -8, 'pside': 2 * sin(p)}

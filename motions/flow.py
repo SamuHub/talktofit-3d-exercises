@@ -18,7 +18,8 @@ Arms    fk: u upper arm, el where the point of the elbow looks, eb elbow bend, t
         bar: bar (up, forward), gw half grip (share of height), th, el
         hang: straight arms down to a bar, bz forward of the shoulder, never inside the legs
         mix: like ik, but where fl is 1 the hand is at the place hw in the room (with palm=True lying flat on the floor)
-        on: the hand is on a machine. hold(k, sw, p) gives the place of the fist and the direction of the thumb, in metres of the room
+        on: the hand is on a machine. hold(k, sw, p) gives the place of the fist and the direction of the thumb, in metres of the room,
+            and for an open hand also its whole turn
         own: own_arm(flow, k, sd, shoulder, p, axes) gives the place of the grip joint, the turn of the hand as a function of the forearm, and the direction of the elbow
         rail: how far a bar on rails moves forward for every metre up
         flat: open hand on the floor at h (out, up, forward), hy fingers inwards
@@ -87,6 +88,7 @@ def frames(base, keys, times, n, flow=False, stepping=False, lift=.09, box=False
                 up = b['fy' + q[-1]] > a['fy' + q[-1]]; first = (q[:-1] == 'fy') == up; s = float(ease(min(1, x / .66)) if first else ease(max(0, (x - .34) / .66)))
             if q[:-1] in AIM: p[q] = slerp(a[q], b[q], s)
             else: u, y = np.asarray(a[q], float), np.asarray(b[q], float); p[q] = u + (y - u) * s
+            if box and q[:-1] == 'fp' and abs(b['fy' + q[-1]] - a['fy' + q[-1]]) > .1: p[q] = p[q] + 26 * np.sin(np.pi * s0)      # the toes hang while the foot is in the air
         for k in 'LR':        # a foot that travels is lifted
             d = abs(b['fz' + k] - a['fz' + k]) + 1.8 * abs(b['fw' + k] - a['fw' + k])
             if d > .05:
@@ -239,7 +241,7 @@ class Flow:
             u = self.last.get((i, k)); s = (self.shift(sd, u, C, extra) if u is not None else V(0, 0, 0)) + self.girdle.get((i, k), 0); out['shoulders'][k] = s; sh = waist + C @ (sh0 + s)
             if mode == 'own': out['hands'][k] = self.g['own_arm'](self, k, sd, sh, p, A); continue
             if mode == 'on':
-                at, th = self.g['hold'](k, g('sw', k), p); d = at - sh; far = (b.arm + np.linalg.norm(b.grip[k])) * .997; self.miss[i, k] = max(0, length(d) - far); out['hands'][k] = (sh + d * min(1, far / length(d)), around(k, unit(th), b), el); continue
+                at, th, *whole = self.g['hold'](k, g('sw', k), p); d = at - sh; far = (b.arm + np.linalg.norm(b.grip[k])) * .997; self.miss[i, k] = max(0, length(d) - far); out['hands'][k] = (sh + d * min(1, far / length(d)), (lambda Q: lambda a: Q)(whole[0]) if whole else around(k, unit(th), b), el); continue
             if mode == 'head':      # the palm lies on the side of the head, the fingers point back
                 Q = H @ around(k, unit(V(0, -.76, -.65)), b)(unit(V(-sd * .30, .62, -.73))); out['hands'][k] = (waist + C @ (b.p['neck'] - b.p['waist']) + H @ (V(*self.heads[k]) * V(sd, 1, 1) * S), (lambda Q: lambda a: Q)(Q), el); continue
             if mode == 'flat':

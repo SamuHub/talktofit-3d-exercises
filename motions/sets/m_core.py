@@ -66,9 +66,9 @@ climber('Mountain Climber', 'co hf.8 fd.5 q.4')
 bd = {**QUAD}; ex('Bird Dog', 'co g.8 lb.7 fd.4', alt(dict(), dict(hL=(.16, .545, 1.08), hfR=-2, kbR=5, apR=10)), 6.0, ALT, {**bd}, root='fix', leg='fk', arm='flat', gear=matf(-1.0, .85), camera=(1, .25, .45)); ALL[-1]['spec']['base'].update(hip=(0, .490, 0)); ALL[-1]['spec']['base'].pop('pin')
 def crawl(d): 
     k = []
-    for t, (zl, zr, yl, yr) in enumerate(((.66, .34, 0, 0), (.50, .50, 0, .06), (.34, .66, 0, 0), (.50, .50, .06, 0))): k.append(dict(hL=(.19, yl, zl), hR=(.19, yr, zr), fzR=zl - .92, fzL=zr - .92, fyR=yl, fyL=yr, side=(zl - zr) * 6))
+    for t, (zl, zr, yl, yr) in enumerate(((.68, .42, 0, 0), (.55, .55, 0, .06), (.42, .68, 0, 0), (.55, .55, .06, 0))): k.append(dict(hL=(.19, yl, zl), hR=(.19, yr, zr), fzR=zl - .97, fzL=zr - .97, fyR=yl, fyL=yr, side=(zl - zr) * 6))
     return k
-ex('Bear Crawl', 'co fd.8 q.8 tr.5 g.4', crawl(0), 1.9, None, {'lean': 93, 'hip': (0, .475, .02), 'fw': .075, 'fo': 3, 'fp': 58, 'kn': (.1, -.2, 1), 'el': (.6, .1, -.8), 'nod': -14}, root='fix', arm='flat', flow=True, lift=0, camera=(1, .24, .55))
+ex('Bear Crawl', 'co fd.8 q.8 tr.5 g.4', crawl(0), 1.9, None, {'lean': 93, 'hip': (0, .475, .02), 'fw': .075, 'fo': 3, 'fp': 72, 'kn': (.1, -.2, 1), 'el': (.6, .1, -.8), 'nod': -14}, root='fix', arm='flat', flow=True, lift=0, camera=(1, .24, .55))
 # --- on the side: head to -x
 SP = dict(uL=(0, -1, 0), elL=(0, 0, -1), ebL=90, twL=180, ha=0, hf=0, kb=3, ap=8, pin=(.62, .098, 0)); SPK = dict(ground=[('fore1L', 'pside', None, 0)], root='pin', at='ankleL', leg='fk', camera=(.25, .22, 1), gear=lambda g: g.box([-.05, .006, .10], [1.75, .012, .75], BLUE, .005)); TILT = 75.4
 HIPR = dict(uR=(.62, -1, -.35), elR=(1, 0, -.5), ebR=92, twR=120)

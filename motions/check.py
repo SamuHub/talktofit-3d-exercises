@@ -102,15 +102,15 @@ def check(args):
     return ex, sex, bad
 
 def wrong(args):
-    """Equipment that goes much deeper into the body in a wrong form than in the correct one."""
+    """Equipment that goes much deeper into the body in a wrong form than in the correct one, and wrong forms that go under the floor."""
     ex, sex, _ = args; h, a = read(ROOT / f"data/clips/{ex}-{sex}.bin"); bad = []
     if h['rig'] not in RIGS: RIGS[h['rig']] = Rig(h['rig'])
     r = RIGS[h['rig']]; J = r.joints; own = np.array(J)[r.weight.argmax(1)]; grip = [J.index('grip' + k) for k in 'LR']
     touch = np.nonzero(~np.char.startswith(own.astype(str), 'grip') & (r.weight[:, grip].sum(1) < .05))[0][::4]; nor = outward(r)[touch]; bone = r.weight.argmax(1)[touch]; deep = {}
     for key in ['good'] + [k for k, v in h['paths'].items() if k == v and k != 'good']:
-        M = a(key).reshape(-1, len(J), 3, 4).astype(float); at = equipment(h, a, M, J, key); most = {False: (0, ''), True: (0, '')}
+        M = a(key).reshape(-1, len(J), 3, 4).astype(float); at = equipment(h, a, M, J, key); most = {False: (0, ''), True: (0, ''), 'floor': (0, '')}
         for i in np.linspace(0, len(M) - 1, 7).astype(int)[:-1]:
-            p = r.pose(M[i])[touch]; tree = np.array([p[bone == o].min(0) for o in np.unique(bone)]), np.array([p[bone == o].max(0) for o in np.unique(bone)]); n = np.einsum('kij,kj->ki', M[i][bone][:, :, :3], nor)
+            p = r.pose(M[i])[touch]; low = p[:, 1].argmin(); most['floor'] = max(most['floor'], (-p[low, 1], f'{own[touch[low]]} at {i / (len(M) - 1):.2f}')); tree = np.array([p[bone == o].min(0) for o in np.unique(bone)]), np.array([p[bone == o].max(0) for o in np.unique(bone)]); n = np.einsum('kij,kj->ki', M[i][bone][:, :, :3], nor)
             for q, pad, what in at(i):
                 depth, k, j = sunk(q, tree, p, n)
                 for kind in (False, True):
@@ -119,7 +119,7 @@ def wrong(args):
                         e = np.sort(depth[m])[-2]
                         if e > most[kind][0]: most[kind] = e, f'{own[touch[j[np.nonzero(m)[0][depth[m].argmax()]]]]} in {what} at {i / (len(M) - 1):.2f}'
         deep[key] = most
-        for kind, name, limit in ((False, 'gear', .030), (True, 'pad', .050)):
+        for kind, name, limit in ((False, 'gear', .030), (True, 'pad', .050), ('floor', 'floor', .035)):
             if key != 'good' and most[kind][0] > max(limit, deep['good'][kind][0] + .012): bad.append(f'{key}: {name} {1000 * most[kind][0]:.0f} mm, {most[kind][1]}')
     return ex, sex, bad
 
